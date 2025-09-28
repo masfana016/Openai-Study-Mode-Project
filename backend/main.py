@@ -3,6 +3,7 @@ import os
 import uuid
 import json
 import random
+import uvicorn
 from typing import AsyncIterator, List
 from typing import Optional
 from fastapi import FastAPI, HTTPException
@@ -76,8 +77,6 @@ GRE_agent = Agent(
 # Create the database engine and tables
 engine = create_tables()
 
-# StreamHandler for processing streaming events
-# Updated EnhancedStreamHandler
 class StreamHandler:
     def __init__(self, result, conversation_id, conversation_agents):
         self.result = result
@@ -107,7 +106,6 @@ class StreamHandler:
                 # Handle other event types
                 yield json.dumps({"type": event.type if hasattr(event, 'type') else 'unknown'}) + "\n"
         
-        # Final attempt to capture the last agent
         if not final_agent:
             try:
                 final_agent = self.result.last_agent
@@ -243,5 +241,5 @@ async def chat(user_request: User):
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
 if __name__ == "__main__":
-    import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8001)
